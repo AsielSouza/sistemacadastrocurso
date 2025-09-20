@@ -83,6 +83,25 @@
               />
             </div>
 
+            <!-- Mensagens de Feedback -->
+            <div v-if="loginError" class="p-4 bg-danger-50 border border-danger-200 rounded-lg">
+              <div class="flex items-center">
+                <svg class="w-5 h-5 text-danger-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-sm text-danger-700">{{ loginError }}</p>
+              </div>
+            </div>
+
+            <div v-if="loginSuccess" class="p-4 bg-success-50 border border-success-200 rounded-lg">
+              <div class="flex items-center">
+                <svg class="w-5 h-5 text-success-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-sm text-success-700">{{ loginSuccess }}</p>
+              </div>
+            </div>
+
             <!-- Botão de Login -->
             <div class="pt-6">
               <Button
@@ -90,8 +109,16 @@
                 variant="primary"
                 size="lg"
                 full-width
+                :disabled="loading"
               >
-                Entrar na Conta
+                <span v-if="loading" class="flex items-center justify-center">
+                  <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Entrando...
+                </span>
+                <span v-else>Entrar na Conta</span>
               </Button>
             </div>
           </form>
@@ -179,9 +206,17 @@
 import { ref, reactive } from 'vue'
 import Input from '~/components/Input.vue'
 import Button from '~/components/Button.vue'
+import { useAuth } from '~/composables/useAuth'
+
+// Composable de autenticação
+const { login, loading, error } = useAuth()
 
 // Estado das abas
 const activeTab = ref<'login' | 'register'>('login')
+
+// Estado local para feedback
+const loginError = ref('')
+const loginSuccess = ref('')
 
 // Formulário de Login
 const loginForm = reactive({
@@ -196,10 +231,73 @@ const registerForm = reactive({
   confirmPassword: ''
 })
 
-// Handlers dos formulários (apenas para evitar erros de console)
-const handleLogin = () => {
-  console.log('Login form submitted:', loginForm)
-  // Implementar lógica de login posteriormente
+// Função para validar email
+const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+  return emailRegex.test(email)
+}
+
+// Função para validar senha
+const isValidPassword = (password: string): boolean => {
+  return typeof password === 'string' && password.trim().length > 0
+}
+
+// Handler do login
+const handleLogin = async () => {
+  try {
+    // Limpar mensagens anteriores
+    loginError.value = ''
+    loginSuccess.value = ''
+
+    // Validação de campos obrigatórios
+    if (!loginForm.email.trim()) {
+      loginError.value = 'Por favor, informe seu e-mail'
+      return
+    }
+
+    if (!loginForm.password.trim()) {
+      loginError.value = 'Por favor, informe sua senha'
+      return
+    }
+
+    // Validação de formato de email
+    if (!isValidEmail(loginForm.email)) {
+      loginError.value = 'Por favor, informe um e-mail válido'
+      return
+    }
+
+    // Validação de senha
+    if (!isValidPassword(loginForm.password)) {
+      loginError.value = 'Por favor, informe uma senha válida'
+      return
+    }
+
+    // Tentar fazer login
+    const result = await login(loginForm.email.trim(), loginForm.password)
+
+    if (result.success) {
+      loginSuccess.value = 'Login realizado com sucesso! Redirecionando...'
+      // Limpar formulário
+      loginForm.email = ''
+      loginForm.password = ''
+      
+      // O redirecionamento é feito automaticamente no composable useAuth
+    } else {
+      // Mensagens de erro específicas baseadas no tipo de erro
+      if (result.error?.includes('email') || result.error?.includes('usuário')) {
+        loginError.value = 'E-mail não encontrado. Verifique se o e-mail está correto.'
+      } else if (result.error?.includes('senha') || result.error?.includes('password')) {
+        loginError.value = 'Senha incorreta. Verifique se a senha está correta.'
+      } else if (result.error?.includes('credenciais')) {
+        loginError.value = 'E-mail ou senha incorretos. Verifique suas credenciais.'
+      } else {
+        loginError.value = result.error || 'Erro ao fazer login. Tente novamente.'
+      }
+    }
+  } catch (err: any) {
+    console.error('Erro no login:', err)
+    loginError.value = 'Erro de conexão. Verifique sua internet e tente novamente.'
+  }
 }
 
 const handleRegister = () => {

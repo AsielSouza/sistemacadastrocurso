@@ -13,7 +13,7 @@ useHead({
   ]
 })
 
-// Define o layout a ser usado
+// Página usando layout default
 definePageMeta({
   layout: 'default'
 })
