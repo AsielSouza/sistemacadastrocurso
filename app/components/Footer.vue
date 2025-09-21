@@ -29,7 +29,7 @@
             </li>
             <li>
               <NuxtLink
-                to="/NovoCadastro"
+                to="/novocadastro"
                 class="text-text-tertiary hover:text-primary-400 transition-colors duration-200 text-xs"
               >
                 Novo Cadastro
@@ -37,7 +37,7 @@
             </li>
             <li>
               <NuxtLink
-                to="/Login"
+                to="/login"
                 class="text-text-tertiary hover:text-primary-400 transition-colors duration-200 text-xs"
               >
                 Login

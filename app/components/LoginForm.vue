@@ -139,6 +139,21 @@
           </div>
 
           <form @submit.prevent="handleRegister" class="space-y-7">
+            <!-- Nome -->
+            <div class="space-y-3">
+              <label class="block text-sm font-semibold text-gray-700 mb-3">
+                Nome <span class="text-danger-500">*</span>
+              </label>
+              <Input
+                v-model="registerForm.name"
+                type="text"
+                placeholder="Digite seu nome completo"
+                required
+                autocomplete="name"
+                size="md"
+              />
+            </div>
+
             <!-- E-mail -->
             <div class="space-y-3">
               <label class="block text-sm font-semibold text-gray-700 mb-3">
@@ -184,6 +199,25 @@
               />
             </div>
 
+            <!-- Mensagens de Feedback para Registro -->
+            <div v-if="registerError" class="p-4 bg-danger-50 border border-danger-200 rounded-lg">
+              <div class="flex items-center">
+                <svg class="w-5 h-5 text-danger-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-sm text-danger-700">{{ registerError }}</p>
+              </div>
+            </div>
+
+            <div v-if="registerSuccess" class="p-4 bg-success-50 border border-success-200 rounded-lg">
+              <div class="flex items-center">
+                <svg class="w-5 h-5 text-success-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-sm text-success-700">{{ registerSuccess }}</p>
+              </div>
+            </div>
+
             <!-- Botão de Criar Conta -->
             <div class="pt-6">
               <Button
@@ -191,8 +225,16 @@
                 variant="success"
                 size="lg"
                 full-width
+                :disabled="loading"
               >
-                Criar Conta
+                <span v-if="loading" class="flex items-center justify-center">
+                  <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Criando conta...
+                </span>
+                <span v-else>Criar Conta</span>
               </Button>
             </div>
           </form>
@@ -209,7 +251,7 @@ import Button from '~/components/Button.vue'
 import { useAuth } from '~/composables/useAuth'
 
 // Composable de autenticação
-const { login, loading, error } = useAuth()
+const { login, register, loading, error } = useAuth()
 
 // Estado das abas
 const activeTab = ref<'login' | 'register'>('login')
@@ -217,6 +259,8 @@ const activeTab = ref<'login' | 'register'>('login')
 // Estado local para feedback
 const loginError = ref('')
 const loginSuccess = ref('')
+const registerError = ref('')
+const registerSuccess = ref('')
 
 // Formulário de Login
 const loginForm = reactive({
@@ -226,6 +270,7 @@ const loginForm = reactive({
 
 // Formulário de Registro
 const registerForm = reactive({
+  name: '',
   email: '',
   password: '',
   confirmPassword: ''
@@ -300,8 +345,94 @@ const handleLogin = async () => {
   }
 }
 
-const handleRegister = () => {
-  console.log('Register form submitted:', registerForm)
-  // Implementar lógica de registro posteriormente
+// Handler do registro
+const handleRegister = async () => {
+  try {
+    // Limpar mensagens anteriores
+    registerError.value = ''
+    registerSuccess.value = ''
+
+    // Validação de campos obrigatórios
+    if (!registerForm.name.trim()) {
+      registerError.value = 'Por favor, informe seu nome'
+      return
+    }
+
+    if (!registerForm.email.trim()) {
+      registerError.value = 'Por favor, informe seu e-mail'
+      return
+    }
+
+    if (!registerForm.password.trim()) {
+      registerError.value = 'Por favor, informe uma senha'
+      return
+    }
+
+    if (!registerForm.confirmPassword.trim()) {
+      registerError.value = 'Por favor, confirme sua senha'
+      return
+    }
+
+    // Validação de formato de email
+    if (!isValidEmail(registerForm.email)) {
+      registerError.value = 'Por favor, informe um e-mail válido'
+      return
+    }
+
+    // Validação de senha
+    if (!isValidPassword(registerForm.password)) {
+      registerError.value = 'Por favor, informe uma senha válida'
+      return
+    }
+
+    // Validação de confirmação de senha
+    if (registerForm.password !== registerForm.confirmPassword) {
+      registerError.value = 'As senhas não coincidem'
+      return
+    }
+
+    // Validação de tamanho mínimo da senha
+    if (registerForm.password.length < 6) {
+      registerError.value = 'A senha deve ter pelo menos 6 caracteres'
+      return
+    }
+
+    // Tentar criar conta
+    const result = await register(
+      registerForm.email.trim(),
+      registerForm.password,
+      registerForm.name.trim()
+    )
+
+    if (result.success) {
+      registerSuccess.value = 'Conta criada com sucesso! Verifique seu email para confirmar a conta.'
+      
+      // Limpar formulário
+      registerForm.name = ''
+      registerForm.email = ''
+      registerForm.password = ''
+      registerForm.confirmPassword = ''
+      
+      // Opcional: mudar para aba de login após sucesso
+      setTimeout(() => {
+        activeTab.value = 'login'
+        registerSuccess.value = ''
+      }, 3000)
+    } else {
+      // Mensagens de erro específicas baseadas no tipo de erro
+      if (result.error?.includes('already registered') || result.error?.includes('already exists')) {
+        registerError.value = 'Este e-mail já está cadastrado. Tente fazer login.'
+      } else if (result.error?.includes('invalid email')) {
+        registerError.value = 'E-mail inválido. Verifique se o e-mail está correto.'
+      } else if (result.error?.includes('password')) {
+        registerError.value = 'Senha muito fraca. Use pelo menos 6 caracteres.'
+      } else {
+        registerError.value = result.error || 'Erro ao criar conta. Tente novamente.'
+      }
+    }
+  } catch (err: any) {
+    console.error('Erro no registro:', err)
+    registerError.value = 'Erro de conexão. Verifique sua internet e tente novamente.'
+  }
 }
 </script>

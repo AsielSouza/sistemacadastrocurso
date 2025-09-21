@@ -1,9 +1,11 @@
 export default defineNuxtRouteMiddleware(async (to) => {
-  // Lista de rotas que não precisam de autenticação
-  const publicRoutes = ['/login', '/novo-cadastro']
+  // Lista de rotas que não precisam de autenticação (case insensitive)
+  const publicRoutes = ['/login', '/novo-cadastro', '/Login', '/NovoCadastro', '/NOVO-CADASTRO', '/LOGIN']
   
-  // Verifica se a rota atual é pública
-  const isPublicRoute = publicRoutes.includes(to.path)
+  // Verifica se a rota atual é pública (case insensitive)
+  const isPublicRoute = publicRoutes.some(route => 
+    route.toLowerCase() === to.path.toLowerCase()
+  )
   
   console.log('🔒 Middleware Global executado:', {
     path: to.path,
@@ -11,12 +13,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     timestamp: new Date().toISOString()
   })
   
-  // Se é uma rota pública, permite acesso
-  if (isPublicRoute) {
-    return
-  }
-  
-  // Para rotas protegidas, verifica autenticação
+  // Para todas as rotas, verifica autenticação primeiro
   const { isAuthenticated, getCurrentUser } = useAuth()
   
   try {
@@ -28,16 +25,29 @@ export default defineNuxtRouteMiddleware(async (to) => {
       path: to.path
     })
     
-    // Se não está autenticado, redireciona para login
-    if (!isAuthenticated.value) {
+    // Se está autenticado e tenta acessar qualquer variação de página de login, redireciona para index
+    const isLoginRoute = ['/login', '/Login', '/LOGIN'].some(route => 
+      route.toLowerCase() === to.path.toLowerCase()
+    )
+    
+    if (isAuthenticated.value && isLoginRoute) {
+      console.log('✅ Usuário logado acessando página de login, redirecionando para /')
+      return navigateTo('/')
+    }
+    
+    // Se não está autenticado e tenta acessar rota protegida, redireciona para login
+    if (!isAuthenticated.value && !isPublicRoute) {
       console.log('❌ Usuário não autenticado, redirecionando para /login')
       return navigateTo('/login')
     }
     
-    console.log('✅ Usuário autenticado, acesso liberado')
+    console.log('✅ Acesso liberado para:', to.path)
     
   } catch (error) {
     console.error('🚨 Erro no middleware de autenticação:', error)
-    return navigateTo('/login')
+    // Em caso de erro, redireciona para login se não for rota pública
+    if (!isPublicRoute) {
+      return navigateTo('/login')
+    }
   }
 })

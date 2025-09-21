@@ -22,6 +22,7 @@ export const useAuth = () => {
       error: readonly(error),
       isAuthenticated: computed(() => false),
       login: async () => ({ success: false, error: 'Supabase não configurado' }),
+      register: async () => ({ success: false, error: 'Supabase não configurado' }),
       logout: async () => ({ success: false, error: 'Supabase não configurado' }),
       getCurrentUser: async () => null,
       initAuthListener: () => {}
@@ -56,6 +57,42 @@ export const useAuth = () => {
       return { success: true, user: data.user }
     } catch (err: any) {
       error.value = err.message || 'Erro ao fazer login'
+      return { success: false, error: error.value }
+    } finally {
+      loading.value = false
+    }
+  }
+
+  // Função para criar conta (registro)
+  const register = async (email: string, password: string, name: string) => {
+    try {
+      loading.value = true
+      error.value = null
+
+      const { data, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: {
+            name: name
+          }
+        }
+      })
+
+      if (authError) {
+        throw authError
+      }
+
+      // Não fazer login automático após registro
+      // O usuário precisará confirmar o email primeiro
+      
+      return { 
+        success: true, 
+        user: data.user,
+        message: 'Conta criada com sucesso! Verifique seu email para confirmar a conta.'
+      } as { success: true; user: any; message: string }
+    } catch (err: any) {
+      error.value = err.message || 'Erro ao criar conta'
       return { success: false, error: error.value }
     } finally {
       loading.value = false
@@ -125,6 +162,7 @@ export const useAuth = () => {
 
     // Métodos
     login,
+    register,
     logout,
     getCurrentUser,
     initAuthListener
