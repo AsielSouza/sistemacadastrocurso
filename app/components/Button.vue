@@ -97,8 +97,8 @@ const buttonClasses = computed(() => {
   const sizeClasses = {
     sm: 'px-4 py-4 text-sm',
     md: 'px-6 py-5 text-base',
-    lg: 'px-8 py-5.5 text-lg',
-    xl: 'px-10 py-6 text-xl'
+    lg: 'w-full h-14 px-4 text-base', // 446x56 (w-full com max-width, h-14 = 56px)
+    xl: 'w-full h-14 px-4 text-base'
   }
 
   // Classes de variante

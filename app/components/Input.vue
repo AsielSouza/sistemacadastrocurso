@@ -134,7 +134,7 @@ const props = defineProps({
   size: {
     type: String,
     default: 'md',
-    validator: (value) => ['sm', 'md', 'lg'].includes(value)
+    validator: (value) => ['sm', 'md', 'lg', 'xl'].includes(value)
   },
   autocomplete: {
     type: String,
@@ -155,7 +155,6 @@ const showPassword = ref(false)
 // Classes computadas para o input
 const inputClasses = computed(() => {
   const baseClasses = [
-    'block',
     'w-full',
     'border',
     'rounded-lg',
@@ -172,9 +171,10 @@ const inputClasses = computed(() => {
 
   // Classes de tamanho
   const sizeClasses = {
-    sm: 'px-4 py-4.5 text-sm',
-    md: 'px-5 py-5 text-base',
-    lg: 'px-6 py-6 text-lg'
+    sm: 'px-6 py-4.5 text-sm',
+    md: 'px-7 py-5 text-base',
+    lg: 'w-full h-14 px-4 text-base', // 446x56 (w-full com max-width, h-14 = 56px)
+    xl: 'w-full h-14 px-4 text-base'
   }
 
   // Classes de estado
@@ -195,20 +195,20 @@ const inputClasses = computed(() => {
         'hover:border-gray-400'
       ]
 
-  // Padding para ícones
-  const paddingClasses = []
+  // Padding para ícones (sobrescreve apenas o padding específico do lado do ícone)
+  const iconPaddingClasses = []
   if (props.$slots?.leftIcon) {
-    paddingClasses.push('pl-12')
+    iconPaddingClasses.push('pl-12')
   }
   if (props.$slots?.rightIcon || (props.clearable && props.modelValue) || props.type === 'password') {
-    paddingClasses.push('pr-12')
+    iconPaddingClasses.push('pr-12')
   }
 
   return [
     ...baseClasses,
     ...sizeClasses[props.size],
     ...stateClasses,
-    ...paddingClasses
+    ...iconPaddingClasses
   ].join(' ')
 })
 

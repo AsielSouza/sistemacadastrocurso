@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   // Lista de rotas que não precisam de autenticação (case insensitive)
-  const publicRoutes = ['/login', '/novo-cadastro', '/Login', '/NovoCadastro', '/NOVO-CADASTRO', '/LOGIN']
+  const publicRoutes = ['/login', '/Login', '/LOGIN']
   
   // Verifica se a rota atual é pública (case insensitive)
   const isPublicRoute = publicRoutes.some(route => 
