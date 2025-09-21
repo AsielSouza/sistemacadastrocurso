@@ -56,7 +56,18 @@ export const useAuth = () => {
       
       return { success: true, user: data.user }
     } catch (err: any) {
-      error.value = err.message || 'Erro ao fazer login'
+      // Traduzir mensagens de erro comuns do Supabase
+      let errorMessage = err.message || 'Erro ao fazer login'
+      
+      if (errorMessage.includes('Invalid login credentials')) {
+        errorMessage = 'Credenciais inválidas'
+      } else if (errorMessage.includes('Email not confirmed')) {
+        errorMessage = 'E-mail não confirmado. Verifique sua caixa de entrada.'
+      } else if (errorMessage.includes('Too many requests')) {
+        errorMessage = 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+      }
+      
+      error.value = errorMessage
       return { success: false, error: error.value }
     } finally {
       loading.value = false
@@ -92,7 +103,20 @@ export const useAuth = () => {
         message: 'Conta criada com sucesso! Verifique seu email para confirmar a conta.'
       } as { success: true; user: any; message: string }
     } catch (err: any) {
-      error.value = err.message || 'Erro ao criar conta'
+      // Traduzir mensagens de erro comuns do Supabase
+      let errorMessage = err.message || 'Erro ao criar conta'
+      
+      if (errorMessage.includes('User already registered')) {
+        errorMessage = 'Este e-mail já está cadastrado'
+      } else if (errorMessage.includes('Invalid email')) {
+        errorMessage = 'E-mail inválido'
+      } else if (errorMessage.includes('Password should be at least')) {
+        errorMessage = 'A senha deve ter pelo menos 6 caracteres'
+      } else if (errorMessage.includes('Too many requests')) {
+        errorMessage = 'Muitas tentativas. Aguarde alguns minutos e tente novamente.'
+      }
+      
+      error.value = errorMessage
       return { success: false, error: error.value }
     } finally {
       loading.value = false

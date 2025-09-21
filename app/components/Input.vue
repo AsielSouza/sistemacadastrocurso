@@ -155,6 +155,7 @@ const showPassword = ref(false)
 // Classes computadas para o input
 const inputClasses = computed(() => {
   const baseClasses = [
+    'block',
     'w-full',
     'border',
     'rounded-lg',

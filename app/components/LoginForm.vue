@@ -297,8 +297,8 @@ const handleLogin = async () => {
         loginError.value = 'E-mail não encontrado. Verifique se o e-mail está correto.'
       } else if (result.error?.includes('senha') || result.error?.includes('password')) {
         loginError.value = 'Senha incorreta. Verifique se a senha está correta.'
-      } else if (result.error?.includes('credenciais')) {
-        loginError.value = 'E-mail ou senha incorretos. Verifique suas credenciais.'
+      } else if (result.error?.includes('credenciais') || result.error?.includes('Invalid login credentials')) {
+        loginError.value = 'Credenciais inválidas. Verifique seu e-mail e senha.'
       } else {
         loginError.value = result.error || 'Erro ao fazer login. Tente novamente.'
       }
