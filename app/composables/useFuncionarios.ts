@@ -57,6 +57,59 @@ export const useFuncionarios = () => {
     }
   }
 
+  // Função para criar um novo funcionário
+  const criarFuncionario = async (dadosFuncionario: any) => {
+    try {
+      loading.value = true
+      error.value = null
+
+      const { data, error: insertError } = await supabase
+        .from('funcionarios')
+        .insert([dadosFuncionario])
+        .select()
+        .single()
+
+      if (insertError) {
+        throw insertError
+      }
+
+      // Adiciona o novo funcionário à lista local
+      if (data) {
+        funcionarios.value.push(data)
+        // Reordena a lista por nome
+        funcionarios.value.sort((a, b) => a.nome.localeCompare(b.nome))
+      }
+      
+      return { success: true, data }
+    } catch (err: any) {
+      let errorMessage = 'Erro ao criar funcionário'
+      
+      // Tratar erros específicos do Supabase
+      if (err.code === '23505') {
+        if (err.message.includes('funcionarios_email_key')) {
+          errorMessage = 'Este email já está cadastrado no sistema'
+        } else if (err.message.includes('funcionarios_nome_key')) {
+          errorMessage = 'Este nome já está cadastrado no sistema'
+        } else {
+          errorMessage = 'Dados duplicados encontrados'
+        }
+      } else if (err.code === '23502') {
+        errorMessage = 'Campos obrigatórios não preenchidos'
+      } else if (err.code === '23514') {
+        errorMessage = 'Dados inválidos fornecidos'
+      } else if (err.message) {
+        errorMessage = err.message
+      }
+      
+      error.value = errorMessage
+      console.error('Erro ao criar funcionário:', err)
+      
+      return { success: false, error: errorMessage }
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     // Estado
     funcionarios: funcionarios,
@@ -64,6 +117,7 @@ export const useFuncionarios = () => {
     error: readonly(error),
 
     // Métodos
-    buscarFuncionarios
+    buscarFuncionarios,
+    criarFuncionario
   }
 }

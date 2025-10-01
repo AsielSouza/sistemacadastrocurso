@@ -64,10 +64,11 @@
           Salário
         </label>
         <Input
-          v-model="formData.salario"
-          type="number"
-          placeholder="Digite o salário"
+          v-model="salarioFormatado"
+          type="text"
+          placeholder="R$ 0,00"
           size="lg"
+          @input="handleSalarioInput"
         />
       </div>
 
@@ -84,8 +85,9 @@
         <Button
           type="submit"
           variant="primary"
+          :disabled="loading"
         >
-          {{ isnovo ? 'Salvar' : 'Editar' }}
+          {{ loading ? 'Salvando...' : (isnovo ? 'Salvar' : 'Editar') }}
         </Button>
       </div>
     </form>
@@ -106,6 +108,10 @@ const props = defineProps({
 
 // Emits
 const emit = defineEmits(['submit', 'cancel'])
+
+// Composables
+const toast = useSimpleToast()
+const { criarFuncionario, loading } = useFuncionarios()
 
 // Opções de cargo
 const cargoOptions = [
@@ -143,24 +149,106 @@ const formData = ref<CreateFuncionarioData>({
   salario: undefined
 })
 
+// Estado para o salário formatado
+const salarioFormatado = ref('')
+
+// Funções de formatação de moeda
+const formatarMoeda = (valor: number): string => {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL'
+  }).format(valor)
+}
+
+const removerFormatacao = (valorFormatado: string): number => {
+  // Remove tudo exceto números
+  const apenasNumeros = valorFormatado.replace(/\D/g, '')
+  // Converte para número dividindo por 100 (centavos)
+  return apenasNumeros ? parseFloat(apenasNumeros) / 100 : 0
+}
+
+// Handler para input do salário
+const handleSalarioInput = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const valor = target.value
+  
+  // Remove formatação e converte para número
+  const valorNumerico = removerFormatacao(valor)
+  
+  // Atualiza o valor numérico no formData
+  formData.value.salario = valorNumerico > 0 ? valorNumerico : undefined
+  
+  // Formata e atualiza o campo visual
+  if (valorNumerico > 0) {
+    salarioFormatado.value = formatarMoeda(valorNumerico)
+  } else {
+    salarioFormatado.value = ''
+  }
+}
+
+// Função para resetar o formulário
+const resetForm = () => {
+  formData.value = {
+    nome: '',
+    cargo: '',
+    endereco: '',
+    email: '',
+    salario: undefined
+  }
+  salarioFormatado.value = ''
+}
+
 // Handlers
-const handleSubmit = () => {
+const handleSubmit = async () => {
   // Validação básica
   if (!formData.value.nome.trim()) {
-    alert('Nome é obrigatório!')
+    toast.error('Nome é obrigatório!')
     return
   }
 
-  // Converter salário para número se preenchido
-  const submitData = {
-    ...formData.value,
-    salario: formData.value.salario ? Number(formData.value.salario) : undefined
+  // Validação de email (se preenchido)
+  if (formData.value.email && formData.value.email.trim()) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.value.email.trim())) {
+      toast.error('Email inválido!')
+      return
+    }
   }
 
-  emit('submit', submitData)
+  // Se for novo funcionário, salvar no Supabase
+  if (props.isnovo) {
+    // Converter salário para número se preenchido
+    const submitData = {
+      ...formData.value,
+      salario: formData.value.salario ? Number(formData.value.salario) : null
+    }
+
+    // Salvar no Supabase
+    if (!criarFuncionario) {
+      toast.error('Erro: Função de criação não disponível')
+      return
+    }
+    
+    const result = await criarFuncionario(submitData)
+    
+    if (result.success) {
+      toast.success('Funcionário cadastrado com sucesso!')
+      resetForm()
+    } else {
+      toast.error(result.error || 'Erro ao cadastrar funcionário')
+    }
+  } else {
+    // Para edição, apenas emitir o evento (será implementado futuramente)
+    const submitData = {
+      ...formData.value,
+      salario: formData.value.salario ? Number(formData.value.salario) : undefined
+    }
+    emit('submit', submitData)
+  }
 }
 
 const handleCancel = () => {
+  toast.info('Operação cancelada')
   emit('cancel')
 }
 </script>
