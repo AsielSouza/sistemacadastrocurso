@@ -76,29 +76,25 @@ const buttonClasses = computed(() => {
     'inline-flex',
     'items-center',
     'justify-center',
-    'font-semibold',
+    'font-medium',
     'rounded-lg',
+    'shadow-md',
     'transition-all',
     'duration-200',
+    'ease-in-out',
     'focus:outline-none',
     'focus:ring-2',
     'focus:ring-offset-2',
     'disabled:opacity-50',
-    'disabled:cursor-not-allowed',
-    'disabled:transform-none',
-    'active:scale-98',
-    'transform',
-    'hover:scale-102',
-    'shadow-md',
-    'hover:shadow-lg'
+    'disabled:cursor-not-allowed'
   ]
 
-  // Classes de tamanho
+  // Classes de tamanho com alturas adequadas e padding horizontal aumentado
   const sizeClasses = {
-    sm: 'px-4 py-4 text-sm',
-    md: 'px-6 py-5 text-base',
-    lg: 'w-full h-14 px-4 text-base', // 446x56 (w-full com max-width, h-14 = 56px)
-    xl: 'w-full h-14 px-4 text-base'
+    sm: 'px-6 py-2.5 text-sm gap-2 h-10 min-h-[44px]',
+    md: 'px-8 py-3 text-sm gap-2 h-12 min-h-[48px]',
+    lg: 'px-10 py-3.5 text-base gap-2 h-14 min-h-[56px]',
+    xl: 'px-12 py-4 text-base gap-2 h-16 min-h-[64px]'
   }
 
   // Classes de variante
@@ -191,8 +187,8 @@ const buttonClasses = computed(() => {
     ]
   }
 
-  // Largura total
-  const widthClasses = props.fullWidth ? 'w-full' : ''
+  // Largura total ou largura mínima
+  const widthClasses = props.fullWidth ? 'w-full' : 'min-w-[120px]'
 
   return [
     ...baseClasses,

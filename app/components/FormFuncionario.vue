@@ -95,14 +95,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import type { CreateFuncionarioData } from '~/types/funcionario'
+import { ref, onMounted } from 'vue'
+import type { CreateFuncionarioData, Funcionario, UpdateFuncionarioData } from '~/types/funcionario'
 
 // Props
 const props = defineProps({
   isnovo: {
     type: Boolean,
     default: true
+  },
+  funcionario: {
+    type: Object as PropType<Funcionario>,
+    default: null
   }
 })
 
@@ -111,7 +115,7 @@ const emit = defineEmits(['submit', 'cancel'])
 
 // Composables
 const toast = useSimpleToast()
-const { criarFuncionario, loading } = useFuncionarios()
+const { criarFuncionario, atualizarFuncionario, loading } = useFuncionarios()
 
 // Opções de cargo
 const cargoOptions = [
@@ -186,6 +190,24 @@ const handleSalarioInput = (event: Event) => {
   }
 }
 
+// Função para inicializar dados do formulário (para edição)
+const initializeFormData = () => {
+  if (!props.isnovo && props.funcionario) {
+    formData.value = {
+      nome: props.funcionario.nome,
+      cargo: props.funcionario.cargo || '',
+      endereco: props.funcionario.endereco || '',
+      email: props.funcionario.email || '',
+      salario: props.funcionario.salario || undefined
+    }
+    
+    // Formatar salário se existir
+    if (props.funcionario.salario) {
+      salarioFormatado.value = formatarMoeda(props.funcionario.salario)
+    }
+  }
+}
+
 // Função para resetar o formulário
 const resetForm = () => {
   formData.value = {
@@ -197,6 +219,11 @@ const resetForm = () => {
   }
   salarioFormatado.value = ''
 }
+
+// Inicializar dados na montagem do componente
+onMounted(() => {
+  initializeFormData()
+})
 
 // Handlers
 const handleSubmit = async () => {
@@ -238,12 +265,40 @@ const handleSubmit = async () => {
       toast.error(result.error || 'Erro ao cadastrar funcionário')
     }
   } else {
-    // Para edição, apenas emitir o evento (será implementado futuramente)
-    const submitData = {
-      ...formData.value,
+    // Para edição, executar a atualização no Supabase
+    if (!props.funcionario) {
+      toast.error('Erro: Dados do funcionário não encontrados')
+      return
+    }
+
+    if (!atualizarFuncionario) {
+      toast.error('Erro: Função de atualização não disponível')
+      return
+    }
+
+    // Preparar dados para atualização
+    const submitData: UpdateFuncionarioData = {
+      nome: formData.value.nome.trim(),
+      cargo: formData.value.cargo || undefined,
+      endereco: formData.value.endereco || undefined,
+      email: formData.value.email ? formData.value.email.trim() : undefined,
       salario: formData.value.salario ? Number(formData.value.salario) : undefined
     }
-    emit('submit', submitData)
+
+    // Executar atualização
+    const result = await atualizarFuncionario(props.funcionario.id, submitData)
+    
+    if (result.success) {
+      toast.success('Funcionário atualizado com sucesso!')
+      emit('submit', result.data)
+      
+      // Navegação de backup para garantir que sempre funcione
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 1000)
+    } else {
+      toast.error(result.error || 'Erro ao atualizar funcionário')
+    }
   }
 }
 

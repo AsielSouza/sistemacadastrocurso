@@ -170,12 +170,12 @@ const inputClasses = computed(() => {
     'placeholder:font-normal'
   ]
 
-  // Classes de tamanho
+  // Classes de tamanho com alturas adequadas e padding melhorado
   const sizeClasses = {
-    sm: 'px-6 py-4.5 text-sm',
-    md: 'px-7 py-5 text-base',
-    lg: 'w-full h-14 px-4 text-base', // 446x56 (w-full com max-width, h-14 = 56px)
-    xl: 'w-full h-14 px-4 text-base'
+    sm: 'h-10 px-6 text-sm min-h-[40px]',
+    md: 'h-12 px-7 text-sm min-h-[48px]',
+    lg: 'h-14 px-8 text-base min-h-[56px]',
+    xl: 'h-16 px-9 text-base min-h-[64px]'
   }
 
   // Classes de estado
@@ -199,10 +199,10 @@ const inputClasses = computed(() => {
   // Padding para ícones (sobrescreve apenas o padding específico do lado do ícone)
   const iconPaddingClasses = []
   if (props.$slots?.leftIcon) {
-    iconPaddingClasses.push('pl-12')
+    iconPaddingClasses.push('pl-16')
   }
   if (props.$slots?.rightIcon || (props.clearable && props.modelValue) || props.type === 'password') {
-    iconPaddingClasses.push('pr-12')
+    iconPaddingClasses.push('pr-16')
   }
 
   return [

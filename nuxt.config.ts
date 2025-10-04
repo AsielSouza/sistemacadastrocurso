@@ -3,6 +3,13 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   modules: ['@nuxtjs/tailwindcss'],
   
+  // Configuração do Tailwind CSS
+  tailwindcss: {
+    configPath: 'tailwind.config.js',
+    exposeConfig: false,
+    viewer: true,
+  },
+  
   // Desabilitar SSR - usar apenas SPA mode
   ssr: false,
   

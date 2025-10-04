@@ -81,6 +81,12 @@
               >
                 E-mail
               </th>
+              <th
+                scope="col"
+                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider"
+              >
+                Ações
+              </th>
             </tr>
           </thead>
 
@@ -132,6 +138,20 @@
                 </div>
                 <span v-else class="text-gray-400 text-sm italic">Não informado</span>
               </td>
+
+              <!-- Ações -->
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  @click="handleEdit(funcionario.id)"
+                >
+                  <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                  Editar
+                </Button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -143,6 +163,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Funcionario } from '~/types/funcionario'
+import Button from '~/components/Button.vue'
 
 // Props
 const props = defineProps<{
@@ -162,5 +183,10 @@ const getInitials = (nome: string): string => {
   }
   
   return ((words[0]?.charAt(0) || '') + (words[words.length - 1]?.charAt(0) || '')).toUpperCase() || '?'
+}
+
+// Função para navegar para a página de edição
+const handleEdit = (funcionarioId: number) => {
+  navigateTo(`/editar-funcionario/${funcionarioId}`)
 }
 </script>

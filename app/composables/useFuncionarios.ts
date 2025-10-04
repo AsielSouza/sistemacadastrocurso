@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { ref, readonly } from 'vue'
-import type { Funcionario } from '~/types/funcionario'
+import type { Funcionario, UpdateFuncionarioData } from '~/types/funcionario'
 
 // Estado global para funcionários
 const funcionarios = ref<Funcionario[]>([])
@@ -110,6 +110,63 @@ export const useFuncionarios = () => {
     }
   }
 
+  // Função para atualizar um funcionário existente
+  const atualizarFuncionario = async (id: number, dadosAtualizados: UpdateFuncionarioData) => {
+    try {
+      loading.value = true
+      error.value = null
+
+      const { data, error: updateError } = await supabase
+        .from('funcionarios')
+        .update(dadosAtualizados)
+        .eq('id', id)
+        .select()
+        .single()
+
+      if (updateError) {
+        throw updateError
+      }
+
+      // Atualiza o funcionário na lista local
+      if (data) {
+        const index = funcionarios.value.findIndex(f => f.id === id)
+        if (index !== -1) {
+          funcionarios.value[index] = data
+          // Reordena a lista por nome
+          funcionarios.value.sort((a, b) => a.nome.localeCompare(b.nome))
+        }
+      }
+      
+      return { success: true, data }
+    } catch (err: any) {
+      let errorMessage = 'Erro ao atualizar funcionário'
+      
+      // Tratar erros específicos do Supabase
+      if (err.code === '23505') {
+        if (err.message.includes('funcionarios_email_key')) {
+          errorMessage = 'Este email já está cadastrado no sistema'
+        } else if (err.message.includes('funcionarios_nome_key')) {
+          errorMessage = 'Este nome já está cadastrado no sistema'
+        } else {
+          errorMessage = 'Dados duplicados encontrados'
+        }
+      } else if (err.code === '23502') {
+        errorMessage = 'Campos obrigatórios não preenchidos'
+      } else if (err.code === '23514') {
+        errorMessage = 'Dados inválidos fornecidos'
+      } else if (err.message) {
+        errorMessage = err.message
+      }
+      
+      error.value = errorMessage
+      console.error('Erro ao atualizar funcionário:', err)
+      
+      return { success: false, error: errorMessage }
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     // Estado
     funcionarios: funcionarios,
@@ -118,6 +175,7 @@ export const useFuncionarios = () => {
 
     // Métodos
     buscarFuncionarios,
-    criarFuncionario
+    criarFuncionario,
+    atualizarFuncionario
   }
 }

@@ -4,6 +4,7 @@
       <div class="relative">
         <ListboxButton
           :class="buttonClasses"
+          class="!px-8"
         >
           <span class="block truncate text-left">
             {{ selectedValue || placeholder }}
@@ -130,43 +131,46 @@ const buttonClasses = computed(() => {
     'w-full',
     'cursor-default',
     'rounded-lg',
-    'bg-white',
-    'py-2',
-    'pl-3',
-    'pr-10',
     'text-left',
-    'shadow-sm',
-    'ring-1',
-    'ring-inset',
+    'shadow-md',
+    'font-medium',
     'focus:outline-none',
-    'focus:ring-2',
+    'focus:ring-4',
     'transition-all',
-    'duration-200'
+    'duration-200',
+    'ease-in-out',
+    'inline-flex',
+    'items-center',
+    'justify-between'
   ]
 
-  // Classes de tamanho
+  // Classes de tamanho com alturas adequadas e padding horizontal melhorado
   const sizeClasses = {
-    sm: 'px-6 py-4.5 text-sm',
-    md: 'px-7 py-5 text-base',
-    lg: 'w-full h-14 px-4 text-base',
-    xl: 'w-full h-14 px-4 text-base'
+    sm: 'px-6 py-2.5 text-sm h-10 min-h-[40px]',
+    md: 'px-7 py-3 text-sm h-12 min-h-[48px]',
+    lg: 'px-8 py-3.5 text-base h-14 min-h-[56px]',
+    xl: 'px-9 py-4 text-base h-16 min-h-[64px]'
   }
 
-  // Classes de estado
+  // Classes de estado - Padrão do código fornecido (azul)
   const stateClasses = props.error
     ? [
-        'ring-red-300',
-        'focus:ring-red-500'
+        'bg-red-700',
+        'text-white',
+        'hover:bg-red-800',
+        'focus:ring-red-300'
       ]
     : [
-        'ring-gray-300',
-        'focus:ring-primary-500'
+        'bg-blue-700',
+        'text-white',
+        'hover:bg-blue-800',
+        'focus:ring-blue-300'
       ]
 
   // Classes de disabled
   const disabledClasses = props.disabled
     ? ['opacity-50', 'cursor-not-allowed']
-    : ['hover:ring-gray-400']
+    : []
 
   return [
     ...baseClasses,
