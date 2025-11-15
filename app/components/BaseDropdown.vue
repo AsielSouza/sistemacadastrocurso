@@ -34,7 +34,7 @@
             >
               <li
                 :class="[
-                  active ? 'bg-primary-100 text-primary-900' : 'text-gray-900',
+                  active ? 'bg-orange-100 text-orange-900' : 'text-gray-900',
                   'relative cursor-default select-none py-2 pl-10 pr-4',
                 ]"
               >
@@ -48,7 +48,7 @@
                 </span>
                 <span
                   v-if="selected"
-                  class="absolute inset-y-0 left-0 flex items-center pl-3 text-primary-600"
+                  class="absolute inset-y-0 left-0 flex items-center pl-3 text-orange-600"
                 >
                   <CheckIcon class="h-5 w-5" aria-hidden="true" />
                 </span>
@@ -152,7 +152,7 @@ const buttonClasses = computed(() => {
     xl: 'px-9 py-4 text-base h-16 min-h-[64px]'
   }
 
-  // Classes de estado - Padrão do código fornecido (azul)
+  // Classes de estado - Padrão laranja do sistema
   const stateClasses = props.error
     ? [
         'bg-red-700',
@@ -161,10 +161,13 @@ const buttonClasses = computed(() => {
         'focus:ring-red-300'
       ]
     : [
-        'bg-blue-700',
+        'bg-gradient-to-r',
+        'from-orange-500',
+        'to-orange-600',
         'text-white',
-        'hover:bg-blue-800',
-        'focus:ring-blue-300'
+        'hover:from-orange-600',
+        'hover:to-orange-700',
+        'focus:ring-orange-300'
       ]
 
   // Classes de disabled

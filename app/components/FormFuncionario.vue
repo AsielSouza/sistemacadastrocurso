@@ -22,13 +22,14 @@
       <!-- Cargo -->
       <div>
         <label for="cargo" class="block text-sm font-medium text-gray-700 mb-2">
-          Cargo
+          Cargo *
         </label>
         <BaseDropdown
           v-model="formData.cargo"
           :options="cargoOptions"
           placeholder="Selecione um cargo"
           size="lg"
+          :error="cargoError"
         />
       </div>
 
@@ -48,26 +49,30 @@
       <!-- Email -->
       <div>
         <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
-          Email
+          Email *
         </label>
         <Input
           v-model="formData.email"
           type="email"
           placeholder="Digite o email"
           size="lg"
+          required
+          :error="emailError"
         />
       </div>
 
       <!-- Salário -->
       <div>
         <label for="salario" class="block text-sm font-medium text-gray-700 mb-2">
-          Salário
+          Salário *
         </label>
         <Input
           v-model="salarioFormatado"
           type="text"
           placeholder="R$ 0,00"
           size="lg"
+          required
+          :error="salarioError"
           @input="handleSalarioInput"
         />
       </div>
@@ -95,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import type { CreateFuncionarioData, Funcionario, UpdateFuncionarioData } from '~/types/funcionario'
 
 // Props
@@ -155,6 +160,11 @@ const formData = ref<CreateFuncionarioData>({
 
 // Estado para o salário formatado
 const salarioFormatado = ref('')
+
+// Estados de erro para validação
+const cargoError = ref('')
+const emailError = ref('')
+const salarioError = ref('')
 
 // Funções de formatação de moeda
 const formatarMoeda = (valor: number): string => {
@@ -220,26 +230,77 @@ const resetForm = () => {
   salarioFormatado.value = ''
 }
 
+// Watchers para limpar erros quando o usuário começar a digitar
+watch(() => formData.value.cargo, () => {
+  if (cargoError.value) cargoError.value = ''
+})
+
+watch(() => formData.value.email, () => {
+  if (emailError.value) emailError.value = ''
+})
+
+watch(() => formData.value.salario, () => {
+  if (salarioError.value) salarioError.value = ''
+})
+
 // Inicializar dados na montagem do componente
 onMounted(() => {
   initializeFormData()
 })
 
+// Função para limpar erros
+const clearErrors = () => {
+  cargoError.value = ''
+  emailError.value = ''
+  salarioError.value = ''
+}
+
+// Função para validar campos obrigatórios
+const validateRequiredFields = () => {
+  let hasErrors = false
+  
+  // Limpar erros anteriores
+  clearErrors()
+  
+  // Validar cargo
+  if (!formData.value.cargo || formData.value.cargo.trim() === '') {
+    cargoError.value = 'Cargo é obrigatório'
+    hasErrors = true
+  }
+  
+  // Validar email
+  if (!formData.value.email || formData.value.email.trim() === '') {
+    emailError.value = 'Email é obrigatório'
+    hasErrors = true
+  } else {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(formData.value.email.trim())) {
+      emailError.value = 'Email inválido'
+      hasErrors = true
+    }
+  }
+  
+  // Validar salário
+  if (!formData.value.salario || formData.value.salario <= 0) {
+    salarioError.value = 'Salário é obrigatório'
+    hasErrors = true
+  }
+  
+  return !hasErrors
+}
+
 // Handlers
 const handleSubmit = async () => {
-  // Validação básica
+  // Validação básica do nome
   if (!formData.value.nome.trim()) {
     toast.error('Nome é obrigatório!')
     return
   }
 
-  // Validação de email (se preenchido)
-  if (formData.value.email && formData.value.email.trim()) {
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(formData.value.email.trim())) {
-      toast.error('Email inválido!')
-      return
-    }
+  // Validar campos obrigatórios
+  if (!validateRequiredFields()) {
+    toast.error('Por favor, preencha todos os campos obrigatórios corretamente!')
+    return
   }
 
   // Se for novo funcionário, salvar no Supabase

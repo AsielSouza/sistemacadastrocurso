@@ -11,6 +11,7 @@
       :funcionarios="funcionarios"
       :loading="loading"
       :error="error"
+      @delete="handleDeleteFuncionario"
     />
   </div>
 </template>
@@ -20,7 +21,31 @@ import { onMounted } from 'vue'
 import FuncionariosTable from '~/components/FuncionariosTable.vue'
 
 // Composable para gerenciar funcionários
-const { funcionarios, loading, error, buscarFuncionarios } = useFuncionarios()
+const { funcionarios, loading, error, buscarFuncionarios, deletarFuncionario } = useFuncionarios()
+
+// Toast para notificações
+const { success, error: showError } = useSimpleToast()
+
+// Handler para deletar funcionário
+const handleDeleteFuncionario = async (funcionarioId: number) => {
+  if (!deletarFuncionario) {
+    showError('Funcionalidade não disponível - Supabase não configurado')
+    return
+  }
+
+  try {
+    const result = await deletarFuncionario(funcionarioId)
+    
+    if (result.success) {
+      success('Funcionário excluído com sucesso!')
+    } else {
+      showError(result.error || 'Erro ao excluir funcionário')
+    }
+  } catch (error) {
+    console.error('Erro ao deletar funcionário:', error)
+    showError('Erro inesperado ao excluir funcionário')
+  }
+}
 
 // Meta tags para SEO
 useHead({

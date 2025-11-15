@@ -167,6 +167,41 @@ export const useFuncionarios = () => {
     }
   }
 
+  // Função para deletar um funcionário
+  const deletarFuncionario = async (id: number) => {
+    try {
+      loading.value = true
+      error.value = null
+
+      const { error: deleteError } = await supabase
+        .from('funcionarios')
+        .delete()
+        .eq('id', id)
+
+      if (deleteError) {
+        throw deleteError
+      }
+
+      // Remove o funcionário da lista local
+      funcionarios.value = funcionarios.value.filter(f => f.id !== id)
+      
+      return { success: true }
+    } catch (err: any) {
+      let errorMessage = 'Erro ao deletar funcionário'
+      
+      if (err.message) {
+        errorMessage = err.message
+      }
+      
+      error.value = errorMessage
+      console.error('Erro ao deletar funcionário:', err)
+      
+      return { success: false, error: errorMessage }
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     // Estado
     funcionarios: funcionarios,
@@ -176,6 +211,7 @@ export const useFuncionarios = () => {
     // Métodos
     buscarFuncionarios,
     criarFuncionario,
-    atualizarFuncionario
+    atualizarFuncionario,
+    deletarFuncionario
   }
 }
